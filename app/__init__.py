@@ -41,8 +41,9 @@ def create_app(mode: str = None) -> Flask:
 
     @app.errorhandler(413)
     def handle_file_too_large(err):
+        limit_mb = 4 if app.config.get("IS_VERCEL") else 6
         if request.path.startswith("/api/"):
-            return jsonify({"error": "Ukuran file maksimal 6 MB."}), 413
-        return "Ukuran file melebihi batas maksimal 6 MB.", 413
+            return jsonify({"error": f"Ukuran file maksimal {limit_mb} MB."}), 413
+        return f"Ukuran file melebihi batas maksimal {limit_mb} MB.", 413
 
     return app

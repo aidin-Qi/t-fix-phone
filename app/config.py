@@ -35,7 +35,7 @@ class Config:
     SUPABASE_STORAGE_BUCKET = (os.getenv("SUPABASE_STORAGE_BUCKET") or "tfix-uploads").strip()
 
     UPLOAD_FOLDER = "/tmp/tfix_uploads" if IS_VERCEL else os.path.join(BASE_DIR, "static", "uploads")
-    MAX_CONTENT_LENGTH = 6 * 1024 * 1024  # 6 MB max upload
+    MAX_CONTENT_LENGTH = (4 if IS_VERCEL else 6) * 1024 * 1024  # 4 MB di Vercel Hobby, 6 MB lokal
     ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "svg"}
 
     RESERVE_ALLOCATION_DEFAULT = float(

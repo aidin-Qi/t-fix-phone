@@ -175,6 +175,18 @@ def _init_postgres(app):
     """Inisialisasi skema & data awal aman untuk PostgreSQL (Supabase Free Tier)."""
     conn = _connect_raw(app.config)
     try:
+        # Fast-path saat cold start Vercel jika skema & seed sudah siap
+        try:
+            cnt = conn.execute("SELECT COUNT(*) AS cnt FROM service_catalog").fetchone()["cnt"]
+            has_unit_tbl = conn.execute("SELECT to_regclass('public.unit_listings') AS reg").fetchone()["reg"]
+            has_unit_cfg = conn.execute(
+                "SELECT 1 FROM site_settings WHERE setting_key = 'show_unit_catalog'"
+            ).fetchone()
+            if cnt > 0 and has_unit_tbl and has_unit_cfg:
+                return
+        except Exception:
+            conn.rollback()
+
         ddl_statements = [
             """
             CREATE TABLE IF NOT EXISTS service_catalog (
