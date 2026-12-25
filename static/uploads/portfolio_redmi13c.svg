@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#111111"/>
+  <rect x="24" y="24" width="752" height="452" rx="20" fill="#18181B" stroke="#27272A" stroke-width="2"/>
+  <text x="52" y="74" fill="#A1A1AA" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="2">T-FIX PHONE • DOKUMENTASI SERVICE</text>
+  <text x="52" y="112" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="800">Redmi 13C — Penggantian LCD</text>
+
+  <!-- BEFORE -->
+  <rect x="52" y="148" width="325" height="292" rx="16" fill="#09090B" stroke="#3F3F46" stroke-width="2"/>
+  <rect x="74" y="168" width="96" height="28" rx="14" fill="#27272A"/>
+  <text x="122" y="187" text-anchor="middle" fill="#E4E4E7" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">BEFORE</text>
+  <rect x="148" y="212" width="132" height="206" rx="16" fill="#1F1F23" stroke="#52525B" stroke-width="3"/>
+  <rect x="158" y="226" width="112" height="178" rx="8" fill="#0A0A0A"/>
+  <path d="M168 242 L252 336 M228 232 L176 378 M194 275 L260 288" stroke="#F4F4F5" stroke-width="2.5" opacity="0.7"/>
+  <text x="214" y="428" text-anchor="middle" fill="#A1A1AA" font-family="Segoe UI, Arial, sans-serif" font-size="13">Layar pecah &amp; sentuh mati</text>
+
+  <!-- ARROW -->
+  <path d="M388 294 L412 294 M404 286 L412 294 L404 302" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- AFTER -->
+  <rect x="424" y="148" width="325" height="292" rx="16" fill="#FFFFFF"/>
+  <rect x="446" y="168" width="96" height="28" rx="14" fill="#111111"/>
+  <text x="494" y="187" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">AFTER</text>
+  <rect x="520" y="212" width="132" height="206" rx="16" fill="#111111"/>
+  <rect x="530" y="226" width="112" height="178" rx="8" fill="#F4F4F5"/>
+  <circle cx="586" cy="296" r="24" fill="#111111"/>
+  <path d="M576 296 L583 303 L597 288" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="586" y="346" text-anchor="middle" fill="#111111" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">LCD BARU 100%</text>
+  <text x="586" y="428" text-anchor="middle" fill="#3F3F46" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">Tampilan jernih &amp; presisi</text>
+</svg>

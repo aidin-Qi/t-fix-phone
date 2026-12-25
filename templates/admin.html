@@ -1,0 +1,1012 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — {{ brand_name }}{% endblock %}
+
+{% block content %}
+<div class="side-backdrop hidden" id="adm-backdrop"></div>
+
+<div class="app-layout admin-shell" style="padding-bottom:0;">
+  <!-- SIDE PANEL MENU ADMIN (TANPA BLUR, TETAP INTERAKTIF) -->
+  <aside class="side-nav" id="adm-sidebar" aria-label="Menu Admin">
+    <div class="side-brand">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="brand-logo-pill">
+          <img src="{{ url_for('static', filename='img/logo-tfix.png') }}" alt="{{ brand_name }}" style="height:26px;display:block;" />
+        </span>
+        <div style="font-size:13px;font-weight:900;line-height:1.25;color:#f8fbff;">
+          PANEL ADMIN<br/>
+          <span style="color:#93c5fd;font-weight:600;font-size:11px;">{{ admin_username }}</span>
+        </div>
+      </div>
+      <button type="button" class="popup-close-btn" id="adm-close-menu" aria-label="Tutup Menu">&times;</button>
+    </div>
+
+    <div id="admin-nav" style="display:flex;flex-direction:column;gap:12px;">
+      <div>
+        <div class="side-group-label" style="margin-bottom:4px;">Kasir &amp; Pembukuan</div>
+        <div class="side-menu">
+          <button type="button" class="side-link active" data-view="view-service">1. Transaksi Service HP</button>
+          <button type="button" class="side-link" data-view="view-unit">2. Jual Beli HP (Unit)</button>
+          <button type="button" class="side-link" data-view="view-ops">3. Pengeluaran &amp; Cadangan</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="side-group-label" style="margin-bottom:4px;">Kontrol, Harga &amp; Etalase</div>
+        <div class="side-menu">
+          <button type="button" class="side-link" data-view="view-pending">4. Jurnal &amp; Payment Tertunda</button>
+          <button type="button" class="side-link" data-view="view-catalog">5. Ubah Harga &amp; Katalog</button>
+          <button type="button" class="side-link" data-view="view-unit-catalog">6. Etalase Jual HP</button>
+          <button type="button" class="side-link" data-view="view-settings">7. Atur Layar Pelanggan</button>
+          <button type="button" class="side-link" data-view="view-portfolio">8. Galeri Dokumentasi</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="side-group-label" style="margin-bottom:4px;">Laporan &amp; Keamanan</div>
+        <div class="side-menu">
+          <button type="button" class="side-link" data-view="view-reports">9. Laporan Keuangan</button>
+          <button type="button" class="side-link" data-view="view-trash" id="nav-btn-trash">10. Riwayat Terhapus (0)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="popup-footer">
+      <div class="popup-footer-actions">
+        {% if active_mode != 'admin' %}
+        <a href="{{ url_for('public.index') }}" target="_blank" rel="noopener" class="btn btn-glass btn-sm">Buka Layar Pelanggan</a>
+        {% endif %}
+        <a href="{{ url_for('admin.logout') }}" class="btn btn-white btn-sm">Keluar</a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="app-main" style="padding-bottom:42px;">
+    <header class="admin-header">
+      <div class="container admin-header-inner">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button type="button" class="menu-trigger-btn" id="adm-open-menu" aria-label="Buka Menu Admin" aria-expanded="false" aria-controls="adm-sidebar">
+            <span class="menu-icon">&#9776;</span>
+            <span>Menu</span>
+          </button>
+          <div>
+            <div style="font-weight:900;font-size:16px;color:#f8fbff;" id="admin-view-heading">Transaksi Service HP</div>
+            <div style="font-size:12px;color:#bfdbfe;">{{ brand_name }} &bull; WA: +{{ wa_admin }} &bull; IG: {{ ig_handle }}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge" style="background:rgba(30,58,102,0.75);color:#dbeafe;border-color:rgba(147,197,253,0.28);">Supplier: {{ supplier_default }}</span>
+          <a href="{{ url_for('admin.logout') }}" class="btn btn-glass btn-sm">Keluar</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container admin-main-content">
+      <!-- ==================== VIEW 1: SERVICE HP ==================== -->
+      <section id="view-service" class="admin-view">
+        <div class="panel">
+          <div class="panel-title">
+            <span id="svc-form-title">Input Transaksi Service HP</span>
+            <span class="badge badge-dark" id="svc-profit-preview">Profit Bersih: Rp0</span>
+          </div>
+
+          <div id="svc-edit-banner" class="edit-banner hidden">
+            <span id="svc-edit-label">Mode Edit Transaksi</span>
+            <button type="button" class="btn btn-white btn-sm" id="svc-cancel-edit">Batal Edit</button>
+          </div>
+
+          <form id="form-service" class="form-grid">
+            <input type="hidden" name="id" id="svc-id" />
+            <div>
+              <label class="field-label">Tanggal</label>
+              <input type="date" name="transaction_date" id="svc-date" class="input" value="{{ today }}" required />
+            </div>
+            <div>
+              <label class="field-label">Nama Pelanggan *</label>
+              <input type="text" name="customer_name" id="svc-customer" class="input" placeholder="cth: Nawang" required />
+            </div>
+            <div>
+              <label class="field-label">Nomor WA Pelanggan</label>
+              <input type="text" name="customer_phone" id="svc-phone" class="input" placeholder="08... / 628..." />
+            </div>
+            <div>
+              <label class="field-label">Tipe HP *</label>
+              <input type="text" name="device_model" id="svc-device" list="device-datalist" class="input" placeholder="cth: Redmi 13C" required />
+            </div>
+            <div>
+              <label class="field-label">Jenis Kerusakan *</label>
+              <select name="damage_type" id="svc-damage" class="select" required>
+                <option value="Penggantian LCD">Penggantian LCD</option>
+                <option value="Baterai">Baterai</option>
+                <option value="Tombol/Fleksibel">Tombol/Fleksibel</option>
+                <option value="Speaker/Papan Cas">Speaker/Papan Cas</option>
+                <option value="Perbaikan Software">Perbaikan Software</option>
+                <option value="HP Mati Total">HP Mati Total</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Status Antrian</label>
+              <select name="queue_status" id="svc-status" class="select">
+                <option value="Menunggu Antrian">Menunggu Antrian</option>
+                <option value="Menunggu Sparepart">Menunggu Sparepart</option>
+                <option value="Proses Pengerjaan">Proses Pengerjaan</option>
+                <option value="Selesai & Siap Diambil">Selesai &amp; Siap Diambil</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Supplier Sparepart</label>
+              <input type="text" name="sparepart_supplier" id="svc-supplier" class="input" value="{{ supplier_default }}" />
+            </div>
+            <div>
+              <label class="field-label">Harga Modal Sparepart (Rp)</label>
+              <input type="number" name="sparepart_cost" id="svc-part-cost" class="input" min="0" value="0" required />
+              <span class="money-hint" id="hint-svc-part">Rp0</span>
+            </div>
+            <div>
+              <label class="field-label">Harga Service ke Pelanggan (Rp)</label>
+              <input type="number" name="service_price" id="svc-price" class="input" min="0" value="0" required />
+              <span class="money-hint" id="hint-svc-price">Rp0</span>
+            </div>
+            <div>
+              <label class="field-label">Metode Pembayaran</label>
+              <select name="payment_method" id="svc-pay-method" class="select">
+                <option value="Tunai">Tunai</option>
+                <option value="QRIS">QRIS</option>
+                <option value="Transfer">Transfer</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Status Pembayaran</label>
+              <select name="payment_status" id="svc-pay-status" class="select">
+                <option value="Lunas">Lunas</option>
+                <option value="Belum Lunas">Belum Lunas (DP / Hutang)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Nominal Sudah Dibayar / DP (Rp)</label>
+              <input type="number" name="paid_amount" id="svc-paid-amount" class="input" min="0" value="0" />
+              <span class="money-hint" id="hint-svc-paid">Rp0</span>
+            </div>
+            <div style="grid-column: 1 / -1; display:flex; gap:10px; flex-wrap:wrap; align-items:end;">
+              <div style="flex:1; min-width:220px;">
+                <label class="field-label">Catatan Pengerjaan</label>
+                <input type="text" name="notes" id="svc-notes" class="input" placeholder="Catatan opsional (misal: garansi 7 hari / DP awal)" />
+              </div>
+              <button type="submit" class="btn btn-primary" id="svc-submit-btn">Simpan Transaksi Service</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>Daftar Transaksi Service HP</span>
+            <span class="badge">Klik Edit untuk koreksi data kapan saja</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kode / Tgl</th>
+                  <th>Pelanggan</th>
+                  <th>Unit &amp; Kerusakan</th>
+                  <th>Status Antrian</th>
+                  <th>Modal Part</th>
+                  <th>Harga Service</th>
+                  <th>Profit Bersih</th>
+                  <th>Bayar</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-services"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: JUAL BELI UNIT ==================== -->
+      <section id="view-unit" class="admin-view hidden">
+        <div class="panel">
+          <div class="panel-title">
+            <span id="unit-form-title">Input Transaksi Jual Beli HP (Buku Terpisah)</span>
+            <span class="badge badge-dark" id="unit-profit-preview">Profit Unit: Rp0</span>
+          </div>
+
+          <div id="unit-edit-banner" class="edit-banner hidden">
+            <span id="unit-edit-label">Mode Edit Transaksi Unit</span>
+            <button type="button" class="btn btn-white btn-sm" id="unit-cancel-edit">Batal Edit</button>
+          </div>
+
+          <form id="form-unit" class="form-grid">
+            <input type="hidden" name="id" id="unit-id" />
+            <div>
+              <label class="field-label">Tanggal</label>
+              <input type="date" name="transaction_date" id="unit-date" class="input" value="{{ today }}" required />
+            </div>
+            <div>
+              <label class="field-label">Nama Unit HP *</label>
+              <input type="text" name="unit_name" id="unit-name" class="input" placeholder="cth: iPhone 13 128GB" required />
+            </div>
+            <div>
+              <label class="field-label">Jenis Transaksi</label>
+              <select name="trade_type" id="unit-trade-type" class="select">
+                <option value="Beli & Jual">Beli &amp; Jual</option>
+                <option value="Beli Unit">Beli Unit (Stok)</option>
+                <option value="Jual Unit">Jual Unit</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Nama Penjual / Pembeli</label>
+              <input type="text" name="counterparty" id="unit-counterparty" class="input" placeholder="cth: Ical" />
+            </div>
+            <div>
+              <label class="field-label">Modal Beli (Rp)</label>
+              <input type="number" name="buy_price" id="unit-buy" class="input" min="0" value="0" required />
+              <span class="money-hint" id="hint-unit-buy">Rp0</span>
+            </div>
+            <div>
+              <label class="field-label">Harga Jual (Rp)</label>
+              <input type="number" name="sell_price" id="unit-sell" class="input" min="0" value="0" />
+              <span class="money-hint" id="hint-unit-sell">Rp0</span>
+            </div>
+            <div>
+              <label class="field-label">Status Unit</label>
+              <select name="status" id="unit-status" class="select">
+                <option value="Terjual">Terjual</option>
+                <option value="Stok Unit">Stok Unit</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Metode Pembayaran</label>
+              <select name="payment_method" id="unit-pay-method" class="select">
+                <option value="Transfer">Transfer</option>
+                <option value="Tunai">Tunai</option>
+                <option value="QRIS">QRIS</option>
+              </select>
+            </div>
+            <div style="grid-column: 1 / -1; display:flex; gap:10px; flex-wrap:wrap; align-items:end;">
+              <div style="flex:1; min-width:220px;">
+                <label class="field-label">Catatan Unit</label>
+                <input type="text" name="notes" id="unit-notes" class="input" placeholder="Kondisi unit, kelengkapan, dll." />
+              </div>
+              <button type="submit" class="btn btn-primary" id="unit-submit-btn">Simpan Transaksi Unit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Riwayat Jual Beli Unit HP</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Unit HP</th>
+                  <th>Jenis / Pihak</th>
+                  <th>Modal Beli</th>
+                  <th>Harga Jual</th>
+                  <th>Profit Unit</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-units"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: PENGELUARAN & DANA CADANGAN ==================== -->
+      <section id="view-ops" class="admin-view hidden">
+        <div class="panel">
+          <div class="panel-title">
+            <span id="exp-form-title">Catatan Pengeluaran &amp; Pembelian Barang</span>
+            <span class="badge badge-dark" id="exp-total-preview">Total: Rp0</span>
+          </div>
+
+          <div id="exp-edit-banner" class="edit-banner hidden">
+            <span id="exp-edit-label">Mode Edit Pengeluaran</span>
+            <button type="button" class="btn btn-white btn-sm" id="exp-cancel-edit">Batal Edit</button>
+          </div>
+
+          <!-- PILIHAN OTOMATIS BARANG (RAPI) -->
+          <div class="preset-toolbar">
+            <div style="flex:1;min-width:220px;">
+              <label class="field-label" for="preset-quick-select">Pilih Cepat Barang (Isi Otomatis)</label>
+              <select id="preset-quick-select" class="select">
+                <option value="">-- Pilih Barang yang Sering Dibeli --</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-preset-mgr">Kelola Opsi Barang</button>
+          </div>
+
+          <div id="preset-manager" class="hidden" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;">
+            <div style="font-size:12px;font-weight:800;margin-bottom:8px;">Tambah Opsi Barang Baru ke Daftar Otomatis</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end;">
+              <div style="flex:1;min-width:150px;">
+                <label class="field-label">Nama Barang Baru</label>
+                <input type="text" id="new-preset-name" class="input" placeholder="cth: Konektor Cas / Obeng Set" />
+              </div>
+              <div style="min-width:170px;">
+                <label class="field-label">Kategori Default</label>
+                <select id="new-preset-cat" class="select">
+                  <option value="Pengadaan Sparepart">Pengadaan Sparepart</option>
+                  <option value="Alat & Bahan">Alat &amp; Bahan</option>
+                  <option value="Transport / Operasional">Transport / Operasional</option>
+                  <option value="Listrik & Kuota">Listrik &amp; Kuota</option>
+                  <option value="Keadaan Darurat">Keadaan Darurat</option>
+                </select>
+              </div>
+              <div style="width:140px;">
+                <label class="field-label">Harga Ref (Rp)</label>
+                <input type="number" id="new-preset-price" class="input" min="0" value="0" />
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-add-preset">+ Tambah Opsi</button>
+            </div>
+            <div id="preset-manage-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
+          </div>
+
+          <form id="form-expense" class="form-grid">
+            <input type="hidden" name="id" id="exp-id" />
+            <div>
+              <label class="field-label">Tanggal</label>
+              <input type="date" name="expense_date" id="exp-date" class="input" value="{{ today }}" required />
+            </div>
+            <div>
+              <label class="field-label">Barang / Item Dibeli *</label>
+              <input type="text" name="item_name" id="exp-item-name" list="preset-datalist" class="input" placeholder="Pilih di atas atau ketik barang baru..." required />
+            </div>
+            <div>
+              <label class="field-label">Untuk Tipe HP (Opsional)</label>
+              <input type="text" name="device_model" id="exp-device" list="device-datalist" class="input" placeholder="cth: Redmi 13C / iPhone 13" />
+            </div>
+            <div>
+              <label class="field-label">Kategori Pengeluaran</label>
+              <select name="category" id="exp-category" class="select">
+                <option value="Pengadaan Sparepart">Pengadaan Sparepart</option>
+                <option value="Alat & Bahan">Alat &amp; Bahan</option>
+                <option value="Transport / Operasional">Transport / Operasional</option>
+                <option value="Listrik & Kuota">Listrik &amp; Kuota</option>
+                <option value="Keadaan Darurat">Keadaan Darurat</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Jumlah (Qty)</label>
+              <input type="number" name="quantity" id="exp-qty" class="input" min="1" value="1" required />
+            </div>
+            <div>
+              <label class="field-label">Harga Satuan (Rp)</label>
+              <input type="number" name="unit_price" id="exp-unit-price" class="input" min="0" value="0" />
+              <span class="money-hint" id="hint-exp-unit">Rp0</span>
+            </div>
+            <div>
+              <label class="field-label">Total Pengeluaran (Rp) *</label>
+              <input type="number" name="amount" id="exp-amount" class="input" min="1" value="0" required />
+              <span class="money-hint" id="hint-exp-amount">Rp0</span>
+            </div>
+            <div>
+              <label class="field-label">Toko / Supplier &amp; Sumber Dana</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <input type="text" name="supplier" id="exp-supplier" class="input" value="{{ supplier_default }}" placeholder="Toko" />
+                <select name="source_fund" id="exp-source" class="select">
+                  <option value="Kas Operasional">Kas</option>
+                  <option value="Dana Cadangan">Cadangan</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="grid-column:1 / -1; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;">
+                <input type="checkbox" id="exp-save-preset" checked />
+                Simpan nama barang baru ke opsi otomatis
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;">
+                <input type="checkbox" id="exp-add-sparepart" />
+                Masukkan juga ke Stok Sparepart (Jurnal Barang)
+              </label>
+            </div>
+
+            <div style="grid-column:1 / -1; display:flex; gap:10px; flex-wrap:wrap; align-items:end;">
+              <div style="flex:1; min-width:220px;">
+                <label class="field-label">Keterangan Lengkap</label>
+                <input type="text" name="description" id="exp-desc" class="input" placeholder="Otomatis terisi atau tulis keterangan tambahan..." />
+              </div>
+              <button type="submit" class="btn btn-primary" id="exp-submit-btn">Catat Pengeluaran</button>
+            </div>
+          </form>
+
+          <div class="table-wrap" style="margin-top:16px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Barang &amp; Unit</th>
+                  <th>Kategori</th>
+                  <th>Qty &times; Satuan</th>
+                  <th>Toko / Sumber</th>
+                  <th>Total</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-expenses"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span id="res-form-title">Alokasi Persentase Profit ke Dana Cadangan Darurat</span>
+            <span class="badge badge-dark" id="reserve-balance-badge">Saldo Cadangan: Rp0</span>
+          </div>
+
+          <div id="res-edit-banner" class="edit-banner hidden">
+            <span id="res-edit-label">Mode Edit Alokasi Cadangan</span>
+            <button type="button" class="btn btn-white btn-sm" id="res-cancel-edit">Batal Edit</button>
+          </div>
+
+          <form id="form-reserve" class="form-grid">
+            <input type="hidden" name="id" id="res-id" />
+            <div>
+              <label class="field-label">Tanggal Alokasi</label>
+              <input type="date" name="allocation_date" id="res-date" class="input" value="{{ today }}" required />
+            </div>
+            <div>
+              <label class="field-label">Label Periode *</label>
+              <input type="text" name="period_label" id="res-period" class="input" placeholder="cth: Week 49 / Desember" required />
+            </div>
+            <div>
+              <label class="field-label">Basis Profit Service (Rp)</label>
+              <input type="number" name="base_profit" id="res-base-profit" class="input" min="0" value="0" required />
+              <span class="money-hint" id="hint-res-base">Rp0</span>
+            </div>
+            <div>
+              <label class="field-label">Persentase Alokasi (%)</label>
+              <input type="number" name="percentage" id="res-pct" class="input" min="1" max="100" step="0.5" value="{{ reserve_default }}" required />
+            </div>
+            <div style="grid-column:1 / -1; display:flex; gap:10px; flex-wrap:wrap; align-items:end;">
+              <div style="flex:1; min-width:220px;">
+                <label class="field-label">Catatan</label>
+                <input type="text" name="notes" id="res-notes" class="input" placeholder="Sisihkan rutin agar biaya darurat tidak memotong kas harian" />
+              </div>
+              <div class="badge" id="res-preview" style="padding:10px 14px;font-size:13px;">Alokasi: Rp0</div>
+              <button type="submit" class="btn btn-primary" id="res-submit-btn">Simpan ke Dana Cadangan</button>
+            </div>
+          </form>
+
+          <div class="table-wrap" style="margin-top:16px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Periode</th>
+                  <th>Basis Profit</th>
+                  <th>Persentase</th>
+                  <th>Nominal Cadangan</th>
+                  <th>Catatan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-reserves"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: JURNAL TERTUNDA ==================== -->
+      <section id="view-pending" class="admin-view hidden">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Daftar Payment Tertunda (DP / Belum Lunas)</span>
+            <span class="badge badge-dark">Klik WA untuk kirim pengingat otomatis ke pelanggan</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kode &amp; Tgl</th>
+                  <th>Pelanggan &amp; HP</th>
+                  <th>Unit &amp; Kerusakan</th>
+                  <th>Total Tagihan</th>
+                  <th>Sudah Bayar</th>
+                  <th>Sisa Piutang</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-unpaid"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span id="sp-form-title">Jurnal Sparepart Sisa Belum Terpakai</span>
+          </div>
+
+          <div id="sp-edit-banner" class="edit-banner hidden">
+            <span id="sp-edit-label">Mode Edit Jurnal Sparepart</span>
+            <button type="button" class="btn btn-white btn-sm" id="sp-cancel-edit">Batal Edit</button>
+          </div>
+
+          <form id="form-sparepart" class="form-grid" style="margin-bottom:16px;">
+            <input type="hidden" name="id" id="sp-id" />
+            <div>
+              <label class="field-label">Tanggal Catat</label>
+              <input type="date" name="recorded_date" id="sp-date" class="input" value="{{ today }}" required />
+            </div>
+            <div>
+              <label class="field-label">Pemilik / Referensi</label>
+              <input type="text" name="owner_or_ref" id="sp-ref" class="input" placeholder="cth: Han / Stok Toko" value="Stok Toko" />
+            </div>
+            <div>
+              <label class="field-label">Jenis Sparepart *</label>
+              <input type="text" name="part_name" id="sp-part" list="preset-datalist" class="input" placeholder="cth: LCD / Baterai" required />
+            </div>
+            <div>
+              <label class="field-label">Tipe HP *</label>
+              <input type="text" name="device_model" id="sp-device" list="device-datalist" class="input" placeholder="cth: iPhone 13 Basic" required />
+            </div>
+            <div>
+              <label class="field-label">Harga Modal (Rp)</label>
+              <input type="number" name="cost" id="sp-cost" class="input" min="0" value="0" />
+              <span class="money-hint" id="hint-sp-cost">Rp0</span>
+            </div>
+            <div>
+              <label class="field-label">Status</label>
+              <select name="status" id="sp-status" class="select">
+                <option value="Belum Terpakai">Belum Terpakai</option>
+                <option value="Terpakai">Terpakai</option>
+              </select>
+            </div>
+            <div class="form-actions-bar">
+              <div class="form-note-grow">
+                <label class="field-label">Catatan</label>
+                <input type="text" name="notes" id="sp-notes" class="input" placeholder="Keterangan stok sisa" />
+              </div>
+              <button type="submit" class="btn btn-primary" id="sp-submit-btn">Tambah Barang</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Referensi</th>
+                  <th>Jenis Barang</th>
+                  <th>Tipe HP</th>
+                  <th>Nilai Modal</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-spareparts"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: UBAH HARGA & KATALOG ==================== -->
+      <section id="view-catalog" class="admin-view hidden">
+        <div class="panel">
+          <div class="panel-title">
+            <span id="cat-form-title">Tambah / Edit Layanan Katalog Harga</span>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="cat-cancel-edit">Batal Edit</button>
+          </div>
+          <form id="form-catalog" class="form-grid">
+            <input type="hidden" name="id" id="cat-id" />
+            <div>
+              <label class="field-label">Merek (Pilih atau Ketik Baru) *</label>
+              <input type="text" name="brand" id="cat-brand" list="brand-datalist" class="input" placeholder="cth: Infinix / POCO / Apple" required />
+            </div>
+            <div>
+              <label class="field-label">Tipe HP *</label>
+              <input type="text" name="device_model" id="cat-device" list="device-datalist" class="input" placeholder="cth: Infinix Note 30 / iPhone 15" required />
+            </div>
+            <div>
+              <label class="field-label">Jenis Kerusakan *</label>
+              <select name="damage_type" id="cat-damage" class="select" required>
+                <option value="Penggantian LCD">Penggantian LCD</option>
+                <option value="Baterai">Baterai</option>
+                <option value="Tombol/Fleksibel">Tombol/Fleksibel</option>
+                <option value="Speaker/Papan Cas">Speaker/Papan Cas</option>
+                <option value="Perbaikan Software">Perbaikan Software</option>
+                <option value="HP Mati Total">HP Mati Total</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Tipe Penetapan Harga *</label>
+              <select name="price_type" id="cat-price-type" class="select">
+                <option value="pasti">Harga Pasti (Tampil Angka di Pelanggan)</option>
+                <option value="konsultasi">Perlu Cek / Konsultasi WA</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Harga ke Pelanggan (Rp)</label>
+              <input type="number" name="estimated_price" id="cat-price" class="input" min="0" value="0" />
+              <span class="money-hint" id="hint-cat-price">Rp0</span>
+            </div>
+            <div>
+              <label class="field-label">Ref. Modal Sparepart (Rp)</label>
+              <input type="number" name="part_cost_est" id="cat-part-cost" class="input" min="0" value="0" />
+            </div>
+            <div>
+              <label class="field-label">Estimasi Durasi</label>
+              <input type="text" name="estimated_duration" id="cat-duration" class="input" value="1–2 Jam" />
+            </div>
+            <div>
+              <label class="field-label">Catatan Layanan</label>
+              <input type="text" name="notes" id="cat-notes" class="input" placeholder="cth: Sudah termasuk jasa pemasangan" />
+            </div>
+            <div style="grid-column: 1 / -1; display:flex; justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary" id="cat-submit-btn">Simpan ke Katalog</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>Ubah Harga Cepat &amp; Kelola Katalog Pelanggan</span>
+            <span class="badge badge-dark">Ubah nominal langsung di kolom harga lalu klik Simpan</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Merek</th>
+                  <th>Tipe HP</th>
+                  <th>Kerusakan</th>
+                  <th>Tipe Harga</th>
+                  <th>Harga Publik (Edit Langsung)</th>
+                  <th>Ref. Modal</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-catalog"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 6: ATUR LAYAR PELANGGAN (KONTROL PENUH CMS) ==================== -->
+      <section id="view-settings" class="admin-view hidden">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Kontrol Penuh Tampilan &amp; Kontak Layar Pelanggan</span>
+            <span class="badge badge-dark">Perubahan langsung tampil di halaman pelanggan</span>
+          </div>
+
+          <form id="form-settings" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Nama Brand / Toko *</label>
+                <input type="text" name="brand_name" id="set-brand" class="input" value="{{ settings.brand_name }}" required />
+              </div>
+              <div>
+                <label class="field-label">Nomor WhatsApp Admin (cth: 6289674104388) *</label>
+                <input type="text" name="whatsapp_admin" id="set-wa" class="input" value="{{ settings.whatsapp_admin }}" required />
+              </div>
+              <div>
+                <label class="field-label">Username Instagram *</label>
+                <input type="text" name="instagram_handle" id="set-ig" class="input" value="{{ settings.instagram_handle }}" required />
+              </div>
+              <div>
+                <label class="field-label">Tagline Badge Hero</label>
+                <input type="text" name="tagline" id="set-tagline" class="input" value="{{ settings.tagline }}" />
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label">Judul Utama (Hero Title)</label>
+              <input type="text" name="hero_title" id="set-hero-title" class="input" value="{{ settings.hero_title }}" required />
+            </div>
+
+            <div>
+              <label class="field-label">Deskripsi Utama (Hero Subtitle)</label>
+              <textarea name="hero_subtitle" id="set-hero-sub" rows="2" class="textarea">{{ settings.hero_subtitle }}</textarea>
+            </div>
+
+            <div>
+              <label class="field-label">Pesan Saran Kerusakan Kecil / Tidak Pasti (Konsultasi WA)</label>
+              <textarea name="uncertain_damage_note" id="set-uncertain" rows="2" class="textarea">{{ settings.uncertain_damage_note }}</textarea>
+            </div>
+
+            <div class="form-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+              <div>
+                <label class="field-label">Info Operasional &amp; Footer</label>
+                <input type="text" name="operating_note" id="set-op-note" class="input" value="{{ settings.operating_note }}" />
+              </div>
+              <div>
+                <label class="field-label">Pesan Default Tombol WhatsApp</label>
+                <input type="text" name="wa_default_message" id="set-wa-msg" class="input" value="{{ settings.wa_default_message }}" />
+              </div>
+            </div>
+
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-wrap:wrap;gap:16px;">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer;">
+                <input type="checkbox" id="set-show-calc" {% if settings.show_calculator == '1' %}checked{% endif %} />
+                Tampilkan Kalkulator &amp; Katalog Harga
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer;">
+                <input type="checkbox" id="set-show-queue" {% if settings.show_queue_tracker == '1' %}checked{% endif %} />
+                Tampilkan Cek Status Antrian
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer;">
+                <input type="checkbox" id="set-show-units" {% if settings.get('show_unit_catalog', '1') == '1' %}checked{% endif %} />
+                Tampilkan Etalase Jual HP
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer;">
+                <input type="checkbox" id="set-show-port" {% if settings.show_portfolio == '1' %}checked{% endif %} />
+                Tampilkan Galeri Dokumentasi
+              </label>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary btn-lg">Simpan Semua Pengaturan Layar Pelanggan</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 6: ETALASE JUAL HP PUBLIK ==================== -->
+      <section id="view-unit-catalog" class="admin-view hidden">
+        <div class="panel">
+          <div class="panel-title">
+            <span id="ul-form-title">Tambah Unit HP ke Etalase Pelanggan</span>
+            <span class="badge badge-dark">Langsung tampil di halaman pelanggan</span>
+          </div>
+
+          <div id="ul-edit-banner" class="edit-banner hidden">
+            <span id="ul-edit-label">Mode Edit Unit Etalase</span>
+            <button type="button" class="btn btn-white btn-sm" id="ul-cancel-edit">Batal Edit</button>
+          </div>
+
+          <form id="form-unit-listing" class="form-grid" enctype="multipart/form-data">
+            <input type="hidden" name="id" id="ul-id" />
+            <div>
+              <label class="field-label">Nama / Tipe HP *</label>
+              <input type="text" name="title" id="ul-title" class="input" placeholder="cth: iPhone 13 128GB Midnight" required />
+            </div>
+            <div>
+              <label class="field-label">Merek</label>
+              <input type="text" name="brand" id="ul-brand" list="brand-datalist" class="input" placeholder="cth: Apple / Samsung / Redmi" />
+            </div>
+            <div>
+              <label class="field-label">RAM / Storage / Info Singkat</label>
+              <input type="text" name="storage_ram" id="ul-storage" class="input" placeholder="cth: 8/128GB atau BH 91%" />
+            </div>
+            <div>
+              <label class="field-label">Kondisi</label>
+              <input type="text" name="condition" id="ul-condition" class="input" value="Second Mulus" placeholder="cth: Second Mulus / Fullset" />
+            </div>
+            <div>
+              <label class="field-label">Harga Jual (Rp) *</label>
+              <input type="number" name="price" id="ul-price" class="input" min="1" value="0" required />
+              <span class="money-hint" id="hint-ul-price">Rp0</span>
+            </div>
+            <div>
+              <label class="field-label">Status Ketersediaan</label>
+              <select name="status" id="ul-status" class="select">
+                <option value="Tersedia">Tersedia</option>
+                <option value="Laku">Laku (Terjual)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Foto Unit HP (PNG/JPG/WEBP)</label>
+              <input type="file" name="photo" id="ul-photo" accept=".png,.jpg,.jpeg,.webp,.svg" class="input" />
+            </div>
+            <div>
+              <label class="field-label">Kelengkapan / Catatan</label>
+              <input type="text" name="description" id="ul-desc" class="input" placeholder="cth: Unit + dusbook, fungsi normal 100%, garansi toko" />
+            </div>
+            <div class="form-actions-bar" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary" id="ul-submit-btn">Tayangkan di Etalase Pelanggan</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>Daftar HP Dijual di Halaman Pelanggan</span>
+            <span class="badge">Klik "Tandai Laku" jika sudah terjual atau "Hapus" kapan saja</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Foto</th>
+                  <th>Unit HP &amp; Spesifikasi</th>
+                  <th>Kondisi</th>
+                  <th>Harga Jual</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-unit-listings"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 7: GALERI PORTOFOLIO ==================== -->
+      <section id="view-portfolio" class="admin-view hidden">
+        <div class="panel">
+          <div class="panel-title"><span>Unggah Dokumentasi Hasil Service Baru</span></div>
+          <form id="form-portfolio" class="form-grid" enctype="multipart/form-data">
+            <div>
+              <label class="field-label">Tipe HP *</label>
+              <input type="text" name="device_model" list="device-datalist" class="input" placeholder="cth: Redmi 13C" required />
+            </div>
+            <div>
+              <label class="field-label">Jenis Perbaikan *</label>
+              <input type="text" name="damage_type" class="input" placeholder="cth: Penggantian LCD" required />
+            </div>
+            <div>
+              <label class="field-label">Judul Dokumentasi *</label>
+              <input type="text" name="title" class="input" placeholder="cth: Ganti LCD Redmi 13C Mulus" required />
+            </div>
+            <div>
+              <label class="field-label">Foto Dokumentasi (PNG/JPG/WEBP)</label>
+              <input type="file" name="photo" accept=".png,.jpg,.jpeg,.webp,.svg" class="input" />
+            </div>
+            <div>
+              <label class="field-label">Catatan Before</label>
+              <input type="text" name="before_note" class="input" placeholder="cth: Layar pecah bergaris" />
+            </div>
+            <div>
+              <label class="field-label">Catatan After</label>
+              <input type="text" name="after_note" class="input" placeholder="cth: Layar baru jernih & presisi" />
+            </div>
+            <div class="form-actions-bar">
+              <div class="form-note-grow">
+                <label class="field-label">Deskripsi Singkat</label>
+                <input type="text" name="description" class="input" placeholder="Penjelasan pengerjaan yang tampil di halaman depan" />
+              </div>
+              <button type="submit" class="btn btn-primary">Unggah ke Galeri</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Daftar Dokumentasi di Halaman Publik</span></div>
+          <div class="portfolio-grid" id="admin-portfolio-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 8: LAPORAN KEUANGAN ==================== -->
+      <section id="view-reports" class="admin-view hidden">
+        <!-- RINGKASAN KPI KEUANGAN -->
+        <div class="kpi-grid" id="kpi-grid">
+          <div class="kpi-card dark">
+            <div class="kpi-card-label">Profit Bersih Service</div>
+            <div class="kpi-card-val" id="kpi-service-profit">Rp0</div>
+            <div class="kpi-card-sub" id="kpi-service-rev">Omzet: Rp0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card-label">Modal Sparepart</div>
+            <div class="kpi-card-val" id="kpi-part-cost">Rp0</div>
+            <div class="kpi-card-sub" id="kpi-service-count">0 transaksi</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card-label">Profit Jual Beli Unit</div>
+            <div class="kpi-card-val" id="kpi-unit-profit">Rp0</div>
+            <div class="kpi-card-sub">Terpisah dari kas service</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card-label">Pengeluaran &amp; Belanja</div>
+            <div class="kpi-card-val" id="kpi-ops-cost">Rp0</div>
+            <div class="kpi-card-sub">Barang, ojek, operasional</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card-label">Saldo Dana Cadangan</div>
+            <div class="kpi-card-val" id="kpi-reserve-bal">Rp0</div>
+            <div class="kpi-card-sub">Alokasi dana darurat</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card-label">Piutang Tertunda</div>
+            <div class="kpi-card-val" id="kpi-pending-due">Rp0</div>
+            <div class="kpi-card-sub" id="kpi-pending-count">0 belum lunas</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>Rekap Keuangan Otomatis (Terpisah &amp; Akurat)</span>
+            <div class="segmented-group">
+              <button type="button" class="subtab-btn" data-period="daily">Harian</button>
+              <button type="button" class="subtab-btn active" data-period="weekly">Mingguan</button>
+              <button type="button" class="subtab-btn" data-period="monthly">Bulanan</button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr;gap:18px;">
+            <div>
+              <div style="font-size:13px;font-weight:800;margin-bottom:10px;">Grafik Perbandingan Omzet vs Profit Bersih Service per Periode</div>
+              <div class="chart-bars" id="report-chart"></div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Periode</th>
+                    <th>Jml Service</th>
+                    <th>Omzet Service</th>
+                    <th>Modal Sparepart</th>
+                    <th>Profit Bersih Service</th>
+                    <th>Profit Jual-Beli Unit</th>
+                    <th>Pengeluaran &amp; Belanja</th>
+                    <th>Alokasi Cadangan</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-reports"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 9: RIWAYAT TERHAPUS ==================== -->
+      <section id="view-trash" class="admin-view hidden">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Riwayat Data Terhapus (Pemulihan Anti Salah Hapus)</span>
+            <span class="badge badge-dark">Data yang dihapus aman di sini dan dapat dipulihkan 1 klik</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kategori Pembukuan</th>
+                  <th>Rincian Data</th>
+                  <th>Nominal</th>
+                  <th>Waktu Dihapus</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-trash"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- DATALISTS FOR AUTOCOMPLETE -->
+<datalist id="preset-datalist"></datalist>
+<datalist id="device-datalist"></datalist>
+<datalist id="brand-datalist">
+  <option value="Apple"></option>
+  <option value="Xiaomi/Redmi"></option>
+  <option value="POCO"></option>
+  <option value="Oppo"></option>
+  <option value="Vivo"></option>
+  <option value="Samsung"></option>
+  <option value="Realme"></option>
+  <option value="Infinix"></option>
+  <option value="Tecno"></option>
+  <option value="itel"></option>
+  <option value="Asus"></option>
+  <option value="Huawei"></option>
+  <option value="Google Pixel"></option>
+  <option value="OnePlus"></option>
+  <option value="Nokia"></option>
+</datalist>
+
+<!-- CONFIRMATION MODAL (ANTI SALAH HAPUS / SALAH INPUT) -->
+<div id="confirm-modal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <h3 id="modal-title" style="font-size:17px;font-weight:900;margin-bottom:8px;">Konfirmasi</h3>
+    <p id="modal-body" style="font-size:13.5px;color:var(--muted);margin-bottom:18px;line-height:1.5;"></p>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button type="button" class="btn btn-outline btn-sm" id="modal-cancel">Batal</button>
+      <button type="button" class="btn btn-primary btn-sm" id="modal-ok">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

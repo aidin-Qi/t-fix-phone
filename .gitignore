@@ -1,0 +1,33 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+.Python
+venv/
+.venv/
+env/
+.pytest_cache/
+
+# Node / frontend tooling
+node_modules/
+
+# Local SQLite databases (jangan push database lokal ke GitHub)
+instance/*.db
+instance/*.sqlite*
+*.db
+*.sqlite3
+
+# Vercel local CLI folder
+.vercel/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

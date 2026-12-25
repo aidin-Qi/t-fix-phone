@@ -1,0 +1,477 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="side-backdrop hidden" id="pub-backdrop"></div>
+
+<div class="app-layout">
+  <!-- SIDE PANEL MENU PELANGGAN (TANPA BLUR, TETAP INTERAKTIF) -->
+  <aside class="side-nav" id="pub-sidebar" aria-label="Menu Navigasi Utama">
+    <div class="side-brand">
+      <a href="#top" class="brand-link" id="pub-brand-close">
+        <span class="brand-logo-pill">
+          <img src="{{ url_for('static', filename='img/logo-tfix.png') }}" alt="Logo {{ brand_name }}" class="brand-logo" />
+        </span>
+        <div>
+          <div style="font-size:15px;font-weight:900;color:#f8fbff;">{{ brand_name }}</div>
+          <div style="font-size:11.5px;color:#93c5fd;font-weight:600;">Menu Navigasi Cepat</div>
+        </div>
+      </a>
+      <button type="button" class="popup-close-btn" id="pub-close-menu" aria-label="Tutup Menu">&times;</button>
+    </div>
+
+    <div class="side-group-label">Pilih Halaman &amp; Layanan</div>
+    <nav class="side-menu">
+      <a href="#top" class="side-link active pub-nav-link">Beranda &amp; Profil</a>
+      {% if settings.show_calculator == '1' %}
+      <a href="#katalog" class="side-link pub-nav-link">Cek Harga Pasti (LCD &amp; Baterai)</a>
+      {% endif %}
+      <a href="#konsultasi-kecil" class="side-link pub-nav-link">Kerusakan Kecil / Konsultasi WA</a>
+      {% if settings.show_queue_tracker == '1' %}
+      <a href="#cek-antrian" class="side-link pub-nav-link">Cek Status Antrian HP</a>
+      {% endif %}
+      {% if settings.get('show_unit_catalog', '1') == '1' %}
+      <a href="#jual-hp" class="side-link pub-nav-link">Jual HP (Unit Tersedia)</a>
+      {% endif %}
+      {% if settings.show_portfolio == '1' %}
+      <a href="#portofolio" class="side-link pub-nav-link">Galeri Hasil Service</a>
+      {% endif %}
+      <a href="#konsultasi" class="side-link pub-nav-link">Jual Beli Unit &amp; Kontak</a>
+    </nav>
+
+    <div class="popup-footer">
+      <div class="side-group-label">Kontak Langsung</div>
+      <div class="popup-footer-actions">
+        <a href="https://wa.me/{{ wa_admin }}?text={{ settings.wa_default_message | urlencode }}"
+           target="_blank" rel="noopener" class="btn btn-white btn-sm">
+          Chat WhatsApp Admin
+        </a>
+        <a href="{{ ig_url }}" target="_blank" rel="noopener" class="btn btn-glass btn-sm">
+          Instagram {{ ig_handle }}
+        </a>
+      </div>
+      <div style="font-size:11.5px;color:#cbd5e1;line-height:1.5;">
+        <strong style="color:#f8fbff;">{{ brand_name }}</strong> &bull; WA: +{{ wa_admin }}<br/>
+        {{ settings.operating_note }}
+      </div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <!-- STICKY NAVBAR -->
+    <header class="navbar">
+      <div class="container nav-inner">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button type="button" class="menu-trigger-btn" id="pub-open-menu" aria-label="Buka Menu" aria-expanded="false" aria-controls="pub-sidebar">
+            <span class="menu-icon">&#9776;</span>
+            <span>Menu</span>
+          </button>
+          <a href="#top" class="brand-link">
+            <span class="brand-logo-pill">
+              <img src="{{ url_for('static', filename='img/logo-tfix.png') }}" alt="Logo {{ brand_name }}" class="brand-logo" />
+            </span>
+            <span style="font-size:15px;color:#f8fbff;">{{ brand_name }}</span>
+          </a>
+        </div>
+
+        <nav class="nav-links" aria-label="Navigasi Cepat">
+          <a href="#top">Beranda</a>
+          {% if settings.show_calculator == '1' %}
+          <a href="#katalog">Cek Harga</a>
+          {% endif %}
+          {% if settings.show_queue_tracker == '1' %}
+          <a href="#cek-antrian">Cek Antrian</a>
+          {% endif %}
+          {% if settings.get('show_unit_catalog', '1') == '1' %}
+          <a href="#jual-hp">Jual HP</a>
+          {% endif %}
+          {% if settings.show_portfolio == '1' %}
+          <a href="#portofolio">Galeri</a>
+          {% endif %}
+        </nav>
+
+        <div class="nav-actions">
+          <a href="https://wa.me/{{ wa_admin }}?text={{ settings.wa_default_message | urlencode }}"
+             target="_blank" rel="noopener" class="btn btn-white btn-sm">
+            Chat WA
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="top" class="hero">
+      <div class="hero-pattern"></div>
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-pill">
+            <span>{{ settings.tagline }}</span>
+            <span>&bull;</span>
+            <span>{{ ig_handle }}</span>
+          </div>
+          <h1>{{ settings.hero_title }}</h1>
+          <p class="hero-desc">{{ settings.hero_subtitle }}</p>
+
+          <div class="hero-cta-group">
+            <a href="https://wa.me/{{ wa_admin }}?text={{ settings.wa_default_message | urlencode }}"
+               target="_blank" rel="noopener" class="btn btn-white btn-lg">
+              Konsultasi WhatsApp Sekarang
+            </a>
+            {% if settings.show_calculator == '1' %}
+            <a href="#katalog" class="btn btn-glass btn-lg">
+              Cek Harga Pasti
+            </a>
+            {% endif %}
+          </div>
+
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <strong>Harga Pasti Jelas</strong>
+              <span>Layar &amp; baterai siap cek</span>
+            </div>
+            <div class="hero-stat">
+              <strong>Kerusakan Kecil?</strong>
+              <span>Langsung tanya via WA</span>
+            </div>
+            <div class="hero-stat">
+              <strong>Cek Antrian Live</strong>
+              <span>Tanpa perlu spam chat</span>
+            </div>
+            <div class="hero-stat">
+              <strong>Tunai &amp; QRIS</strong>
+              <span>Pembayaran fleksibel</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-card-logo">
+            <img src="{{ url_for('static', filename='img/logo-tfix.png') }}" alt="Logo {{ brand_name }}" />
+          </div>
+          <ul class="hero-card-list">
+            <li><strong>&#10003;</strong> Penggantian LCD &amp; Baterai (Harga Pasti di Katalog)</li>
+            <li><strong>&#10003;</strong> Kerusakan Kecil, Software &amp; Mati Total (Konsultasi WA)</li>
+            <li><strong>&#10003;</strong> Jual Beli Unit Android &amp; iPhone Terkurasi</li>
+            <li><strong>&#10003;</strong> Portofolio pengerjaan di Instagram {{ ig_handle }}</li>
+          </ul>
+          <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:8px;">
+            {% if settings.show_queue_tracker == '1' %}
+            <a href="#cek-antrian" class="btn btn-primary btn-sm" style="flex:1;min-width:130px;">Cek Status HP Saya</a>
+            {% endif %}
+            <a href="{{ ig_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="flex:1;min-width:110px;">{{ ig_handle }}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {% if settings.show_calculator == '1' %}
+    <!-- KATALOG & KALKULATOR ESTIMASI HARGA -->
+    <section id="katalog" class="section">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <div class="kicker">Transparansi Biaya</div>
+            <h2 class="section-title">Cek Harga Pasti &amp; Konsultasi Kerusakan</h2>
+            <p class="section-sub">Layanan dengan harga pasti (seperti ganti LCD &amp; baterai) langsung tampil nominalnya (sudah termasuk jasa pemasangan). Untuk kerusakan kecil atau belum pasti, langsung klik konsultasi WA.</p>
+          </div>
+          <span class="badge badge-dark" id="catalog-count">{{ catalog|length }} Layanan Tersedia</span>
+        </div>
+
+        <!-- KALKULATOR INTERAKTIF -->
+        <div class="calc-box">
+          <div>
+            <div style="font-size:13px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:#93c5fd;margin-bottom:10px;">
+              Kalkulator Cepat Cek Harga HP
+            </div>
+            <div class="calc-fields">
+              <div>
+                <label class="field-label" for="calc-device-select">1. Pilih Tipe HP (Daftar Tersedia)</label>
+                <select id="calc-device-select" class="select">
+                  <option value="">-- Pilih Tipe HP --</option>
+                </select>
+                <div style="margin-top:8px;">
+                  <label class="field-label" for="calc-device-custom" style="font-size:11px;color:#bfdbfe;">HP tidak ada di daftar? Ketik langsung di sini:</label>
+                  <input id="calc-device-custom" type="text" class="input" placeholder="Ketik merek/tipe HP lain (cth: Infinix, POCO, Tecno)..." autocomplete="off" />
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="calc-damage">2. Pilih Jenis Kerusakan</label>
+                <select id="calc-damage" class="select">
+                  <option value="">-- Pilih Kerusakan --</option>
+                </select>
+              </div>
+            </div>
+            <p id="calc-note" style="font-size:12.5px;color:#cbd5e1;margin-top:10px;">
+              Pilih tipe HP yang tersedia untuk melihat harga pasti, atau ketik nama HP apa pun di kolom bawah untuk langsung konsultasi via WhatsApp.
+            </p>
+          </div>
+
+          <div class="calc-result">
+            <div style="font-size:12px;color:#bfdbfe;font-weight:700;text-transform:uppercase;" id="calc-label">Estimasi Biaya</div>
+            <div class="calc-price" id="calc-price">Pilih Tipe HP</div>
+            <div style="font-size:12.5px;color:#e2e8f0;" id="calc-meta">Harga pasti tampil langsung untuk LCD &amp; Baterai</div>
+            <a id="calc-wa-btn"
+               href="https://wa.me/{{ wa_admin }}?text={{ settings.wa_default_message | urlencode }}"
+               target="_blank" rel="noopener" class="btn btn-white btn-block">
+              Konsultasi / Booking via WA
+            </a>
+          </div>
+        </div>
+
+        <!-- FILTER & PENCARIAN -->
+        <div class="filter-bar">
+          <div style="display:flex;flex-direction:column;gap:8px;min-width:0;flex:1;">
+            <div class="chip-scroll" id="price-type-chips">
+              <button type="button" class="chip active" data-pricetype="Semua">Semua Layanan</button>
+              <button type="button" class="chip" data-pricetype="pasti">Harga Pasti (LCD, Baterai, dll.)</button>
+              <button type="button" class="chip" data-pricetype="konsultasi">Perlu Konsultasi WA</button>
+            </div>
+            <div class="chip-scroll" id="brand-chips">
+              <button type="button" class="chip active" data-brand="Semua">Semua Merek</button>
+              {% for b in brands %}
+              <button type="button" class="chip" data-brand="{{ b }}">{{ b }}</button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="search-controls">
+            <input type="text" id="catalog-search" class="input" placeholder="Cari tipe HP (cth: iPhone 13, Redmi 13C)..." />
+            <select id="damage-filter" class="select">
+              <option value="Semua">Semua Kerusakan</option>
+              {% for d in damage_types %}
+              <option value="{{ d }}">{{ d }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="catalog-grid" id="catalog-grid"></div>
+        <div id="catalog-empty" class="track-card hidden" style="text-align:center;margin-top:12px;">
+          <p id="catalog-empty-text" style="font-weight:700;margin-bottom:8px;">Tipe HP atau kerusakan yang dicari belum ada di daftar harga pasti.</p>
+          <a id="catalog-empty-wa" href="https://wa.me/{{ wa_admin }}?text={{ ('Halo ' ~ brand_name ~ ', saya ingin menanyakan estimasi perbaikan untuk tipe HP yang belum ada di daftar.') | urlencode }}"
+             target="_blank" rel="noopener" class="btn btn-primary btn-sm">Konsultasi Langsung via WhatsApp</a>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- KERUSAKAN KECIL / TIDAK PASTI -> KONSULTASI WA -->
+    <section id="konsultasi-kecil" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">Bantuan Teknisi</div>
+          <h2 class="section-title">Kerusakan Kecil atau Tidak Pasti? Konsultasi Langsung via WA</h2>
+          <p class="section-sub">{{ settings.uncertain_damage_note }}</p>
+        </div>
+
+        <div class="quick-wa-grid">
+          <div class="quick-wa-card">
+            <div>
+              <span class="badge badge-dark">Konsultasi WA</span>
+              <h3 style="font-size:16px;font-weight:800;margin-top:8px;">Tombol / Fleksibel Macet</h3>
+              <p style="font-size:12.5px;color:var(--muted);margin-top:4px;">Tombol power/volume keras, fleksibel putus, atau sensor sidik jari bermasalah.</p>
+            </div>
+            <a href="https://wa.me/{{ wa_admin }}?text={{ ('Halo ' ~ brand_name ~ ', tombol/fleksibel HP saya bermasalah. Boleh konsultasi estimasi perbaikannya?') | urlencode }}"
+               target="_blank" rel="noopener" class="btn btn-primary btn-sm btn-block">Tanya via WA</a>
+          </div>
+
+          <div class="quick-wa-card">
+            <div>
+              <span class="badge badge-dark">Konsultasi WA</span>
+              <h3 style="font-size:16px;font-weight:800;margin-top:8px;">Speaker / Mic / Papan Cas</h3>
+              <p style="font-size:12.5px;color:var(--muted);margin-top:4px;">Suara kecil/pecah, cas tidak masuk, atau konektor USB longgar perlu cek fisik dulu.</p>
+            </div>
+            <a href="https://wa.me/{{ wa_admin }}?text={{ ('Halo ' ~ brand_name ~ ', HP saya bermasalah di speaker/mic/port cas. Boleh konsultasi estimasi biayanya?') | urlencode }}"
+               target="_blank" rel="noopener" class="btn btn-primary btn-sm btn-block">Tanya via WA</a>
+          </div>
+
+          <div class="quick-wa-card">
+            <div>
+              <span class="badge badge-dark">Konsultasi WA</span>
+              <h3 style="font-size:16px;font-weight:800;margin-top:8px;">Software / Bootloop / Reset</h3>
+              <p style="font-size:12.5px;color:var(--muted);margin-top:4px;">HP restart terus, mentok logo, error sistem, atau butuh flashing ulang.</p>
+            </div>
+            <a href="https://wa.me/{{ wa_admin }}?text={{ ('Halo ' ~ brand_name ~ ', HP saya mengalami masalah software/bootloop. Boleh konsultasi penanganannya?') | urlencode }}"
+               target="_blank" rel="noopener" class="btn btn-primary btn-sm btn-block">Tanya via WA</a>
+          </div>
+
+          <div class="quick-wa-card">
+            <div>
+              <span class="badge badge-dark">Konsultasi WA</span>
+              <h3 style="font-size:16px;font-weight:800;margin-top:8px;">HP Mati Total / Kena Air</h3>
+              <p style="font-size:12.5px;color:var(--muted);margin-top:4px;">Harus dicek jalur mesin/IC terlebih dahulu untuk mengetahui komponen yang terdampak.</p>
+            </div>
+            <a href="https://wa.me/{{ wa_admin }}?text={{ ('Halo ' ~ brand_name ~ ', HP saya mati total / kena air. Saya ingin konsultasi pengecekan unit.') | urlencode }}"
+               target="_blank" rel="noopener" class="btn btn-primary btn-sm btn-block">Tanya via WA</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {% if settings.show_queue_tracker == '1' %}
+    <!-- CEK STATUS ANTRIAN -->
+    <section id="cek-antrian" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">Pelacakan Privat</div>
+          <h2 class="section-title">Cek Status Antrian &amp; Pengerjaan HP</h2>
+          <p class="section-sub">Masukkan <strong>Nomor Antrian</strong> yang diberikan oleh admin untuk melihat progres perbaikan HP Anda sendiri (data pelanggan lain tidak ditampilkan).</p>
+        </div>
+
+        <div class="track-card">
+          <form id="track-form" class="track-form">
+            <input type="text" id="track-input" class="input" placeholder="Masukkan Nomor Antrian Anda (cth: TFX-2612-001-XXXX)" required />
+            <button type="submit" class="btn btn-primary">Cek Status</button>
+          </form>
+
+          <div id="track-results"></div>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if settings.get('show_unit_catalog', '1') == '1' %}
+    <!-- ETALASE JUAL HP -->
+    <section id="jual-hp" class="section section-alt">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <div class="kicker">Unit Terkurasi &amp; Bergaransi</div>
+            <h2 class="section-title">Jual HP Berkualitas Siap Pakai</h2>
+            <p class="section-sub">Klik foto unit untuk memperbesar (zoom in / zoom out) dan cek detail kondisi HP sebelum transaksi.</p>
+          </div>
+          <div class="chip-scroll" id="unit-sale-filters">
+            <button type="button" class="chip active" data-ustatus="Semua">Semua</button>
+            <button type="button" class="chip" data-ustatus="Tersedia">Tersedia</button>
+            <button type="button" class="chip" data-ustatus="Laku">Sudah Laku</button>
+          </div>
+        </div>
+
+        <div class="unit-sale-grid" id="unit-sale-grid"></div>
+        <div id="unit-sale-empty" class="track-card hidden" style="text-align:center;margin-top:12px;">
+          <p style="font-weight:700;margin-bottom:8px;">Belum ada unit HP yang ditampilkan pada kategori ini.</p>
+          <a href="https://wa.me/{{ wa_admin }}?text={{ ('Halo ' ~ brand_name ~ ', apakah ada stok unit HP yang siap dijual saat ini?') | urlencode }}"
+             target="_blank" rel="noopener" class="btn btn-primary btn-sm">Tanya Stok Unit via WhatsApp</a>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if settings.show_portfolio == '1' %}
+    <!-- GALERI PORTOFOLIO -->
+    <section id="portofolio" class="section">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <div class="kicker">Bukti Hasil Pengerjaan</div>
+            <h2 class="section-title">Galeri Dokumentasi Service (Before &ndash; After)</h2>
+            <p class="section-sub">Unit yang berhasil ditangani {{ brand_name }}. Dokumentasi lengkap juga diunggah melalui Instagram <strong>{{ ig_handle }}</strong>.</p>
+          </div>
+          <a href="{{ ig_url }}" target="_blank" rel="noopener" class="btn btn-outline">
+            Lihat Instagram {{ ig_handle }}
+          </a>
+        </div>
+
+        <div class="portfolio-grid">
+          {% for p in portfolio %}
+          <article class="portfolio-card">
+            <img src="{{ p.image_url }}" alt="{{ p.title }}" class="portfolio-img" loading="lazy" />
+            <div class="portfolio-body">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="badge badge-dark">{{ p.device_model }}</span>
+                <span class="badge">{{ p.damage_type }}</span>
+              </div>
+              <h3 class="portfolio-title">{{ p.title }}</h3>
+              <p class="portfolio-desc">{{ p.description }}</p>
+              {% if p.before_note or p.after_note %}
+              <div class="ba-notes">
+                {% if p.before_note %}<div><strong>Before:</strong> {{ p.before_note }}</div>{% endif %}
+                {% if p.after_note %}<div><strong>After:</strong> {{ p.after_note }}</div>{% endif %}
+              </div>
+              {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- CTA AKHIR HALAMAN -->
+    <section id="konsultasi" class="section">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <div class="kicker" style="color:#93c5fd;margin-bottom:6px;">Konsultasi Kerusakan Khusus &amp; Jual Beli Unit</div>
+            <h2 style="font-size:clamp(20px,3vw,28px);font-weight:900;margin-bottom:6px;">
+              Butuh Cek Kerusakan Lain atau Ingin Jual/Beli HP?
+            </h2>
+            <p style="color:#cbd5e1;font-size:14.5px;max-width:650px;">
+              Konsultasikan keluhan HP Anda langsung dengan teknisi {{ brand_name }}. Kami juga melayani tukar tambah maupun jual beli unit HP bekas berkualitas.
+            </p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a href="https://wa.me/{{ wa_admin }}?text={{ settings.wa_default_message | urlencode }}"
+               target="_blank" rel="noopener" class="btn btn-white btn-lg">
+              Hubungi Admin via WhatsApp
+            </a>
+            <a href="{{ ig_url }}" target="_blank" rel="noopener" class="btn btn-glass btn-lg">
+              IG {{ ig_handle }}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>{{ brand_name }}</strong> &mdash; {{ settings.operating_note }}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;">
+          <a href="{{ ig_url }}" target="_blank" rel="noopener">Instagram {{ ig_handle }}</a>
+          <a href="https://wa.me/{{ wa_admin }}" target="_blank" rel="noopener">WhatsApp +{{ wa_admin }}</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<a href="https://wa.me/{{ wa_admin }}?text={{ settings.wa_default_message | urlencode }}"
+   target="_blank" rel="noopener" class="floating-wa" aria-label="Konsultasi WhatsApp">
+  <span>&#9993;</span> Konsultasi WA
+</a>
+
+<!-- LIGHTBOX ZOOM FOTO HP -->
+<div id="photo-zoom-modal" class="zoom-modal hidden" role="dialog" aria-modal="true" aria-label="Perbesar Foto Unit HP">
+  <div class="zoom-toolbar">
+    <div>
+      <div id="zoom-title" style="font-size:14.5px;font-weight:800;">Foto Unit HP</div>
+      <div id="zoom-subtitle" style="font-size:11.5px;color:#93c5fd;">Gunakan tombol +/- atau scroll mouse untuk zoom in / zoom out</div>
+    </div>
+    <div class="zoom-controls">
+      <button type="button" class="btn btn-glass btn-sm" id="zoom-out-btn" title="Perkecil">Zoom &minus;</button>
+      <span class="zoom-level-badge" id="zoom-level-label">100%</span>
+      <button type="button" class="btn btn-glass btn-sm" id="zoom-in-btn" title="Perbesar">Zoom +</button>
+      <button type="button" class="btn btn-glass btn-sm" id="zoom-reset-btn">Reset</button>
+      <button type="button" class="btn btn-white btn-sm" id="zoom-close-btn">Tutup &times;</button>
+    </div>
+  </div>
+  <div class="zoom-viewport" id="zoom-viewport">
+    <img id="zoom-img" class="zoom-img" src="" alt="Preview Foto Unit" draggable="false" />
+  </div>
+  <div class="zoom-tip">Klik dua kali foto untuk zoom cepat &bull; Geser foto saat diperbesar &bull; Tekan Esc untuk menutup</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.TFIX_CONFIG = {
+    brandName: {{ brand_name | tojson }},
+    waAdmin: {{ wa_admin | tojson }},
+    uncertainNote: {{ settings.uncertain_damage_note | tojson }},
+    catalog: {{ catalog | tojson }},
+    unitListings: {{ unit_listings | tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/public.js') }}"></script>
+{% endblock %}
