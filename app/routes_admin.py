@@ -58,16 +58,18 @@ def _save_uploaded_image(file_storage):
         data_bytes = file_storage.read()
         content_type = file_storage.mimetype or mimetypes.guess_type(safe_name)[0] or "application/octet-stream"
         upload_endpoint = f"{supabase_url}/storage/v1/object/{bucket}/{unique_name}"
+        upload_headers = {
+            "apikey": supabase_key,
+            "Content-Type": content_type,
+            "x-upsert": "true",
+        }
+        if supabase_key.startswith("eyJ"):
+            upload_headers["Authorization"] = f"Bearer {supabase_key}"
         req = urllib_request.Request(
             upload_endpoint,
             data=data_bytes,
             method="POST",
-            headers={
-                "Authorization": f"Bearer {supabase_key}",
-                "apikey": supabase_key,
-                "Content-Type": content_type,
-                "x-upsert": "true",
-            },
+            headers=upload_headers,
         )
         try:
             with urllib_request.urlopen(req, timeout=20) as resp:
