@@ -100,7 +100,7 @@ def _connect_raw(app_config):
         if psycopg is None:
             raise RuntimeError("Paket psycopg[binary] diperlukan untuk koneksi Supabase PostgreSQL.")
         dsn = _prepare_postgres_dsn(db_url)
-        conn = psycopg.connect(dsn, row_factory=dict_row, prepare_threshold=None)
+        conn = psycopg.connect(dsn, sslmode="require", row_factory=dict_row, prepare_threshold=None)
         return _PgConnectionProxy(conn)
 
     db_path = app_config["DATABASE_PATH"]
