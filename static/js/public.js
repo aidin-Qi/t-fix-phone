@@ -72,7 +72,7 @@
       priceType === "pasti" && Number(price) > 0
         ? `Halo Admin ${cfg.brandName}, saya ingin tanya/booking service HP:\n- Tipe HP: ${device}\n- Kerusakan: ${damage}\n- Harga Pasti Katalog: ${formatIDR(price)}\nApakah antrian sedang tersedia?`
         : `Halo Admin ${cfg.brandName}, saya ingin konsultasi kerusakan HP:\n- Tipe HP: ${device || "(belum dipilih)"}\n- Keluhan: ${damage || "Kerusakan kecil / belum pasti"}\nMohon info estimasi pengecekan & biayanya.`;
-    return `https://wa.me/${cfg.waAdmin}?text=${encodeURIComponent(msg)}`;
+    return `https://api.whatsapp.com/send?phone=${encodeURIComponent(cfg.waAdmin)}&text=${encodeURIComponent(msg)}`;
   };
 
   // ==================== KALKULATOR ESTIMASI (PILIH DAFTAR HP ATAU KETIK HP APA SAJA) ====================
@@ -412,7 +412,7 @@
             return `<div class="${cls}">${idx + 1}. ${st}</div>`;
           }).join("");
 
-          const waAsk = `https://wa.me/${cfg.waAdmin}?text=${encodeURIComponent(
+          const waAsk = `https://api.whatsapp.com/send?phone=${encodeURIComponent(cfg.waAdmin)}&text=${encodeURIComponent(
             `Halo Admin ${cfg.brandName}, saya ingin menanyakan update antrian ${r.queue_code} (${r.device_model}).`
           )}`;
 
@@ -615,7 +615,7 @@
         const waMsg = isSold
           ? `Halo Admin ${cfg.brandName}, saya melihat unit ${u.title} sudah laku. Apakah ada unit sejenis yang tersedia?`
           : `Halo Admin ${cfg.brandName}, saya berminat membeli unit HP:\n- Unit: ${u.title}\n- Harga: ${formatIDR(u.price)}\nApakah unit ini masih tersedia?`;
-        const waHref = `https://wa.me/${cfg.waAdmin}?text=${encodeURIComponent(waMsg)}`;
+        const waHref = `https://api.whatsapp.com/send?phone=${encodeURIComponent(cfg.waAdmin)}&text=${encodeURIComponent(waMsg)}`;
         const subtitle = `${u.brand ? u.brand + " • " : ""}${formatIDR(u.price)} • ${isSold ? "Sudah Laku" : "Tersedia"}`;
         return `
       <article class="unit-sale-card ${isSold ? "is-sold" : ""}">

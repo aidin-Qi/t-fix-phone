@@ -489,7 +489,7 @@
         (s) => {
           const waQueueMsg = `Halo Kak ${s.customer_name}, berikut Nomor Antrian service HP Anda (${s.device_model} - ${s.damage_type}):\nKode Antrian: ${s.queue_code}\nStatus saat ini: ${s.queue_status}\n\nGunakan kode tersebut pada menu "Cek Status Antrian HP" di halaman pelanggan kami. Terima kasih!`;
           const waQueueUrl = s.customer_phone
-            ? `https://wa.me/${esc(s.customer_phone)}?text=${encodeURIComponent(waQueueMsg)}`
+            ? `https://api.whatsapp.com/send?phone=${encodeURIComponent(s.customer_phone)}&text=${encodeURIComponent(waQueueMsg)}`
             : "";
           return `
       <tr>
@@ -804,7 +804,7 @@
           .map((p) => {
             const reminderText = `Halo Kak ${p.customer_name}, kami menginformasikan status service ${p.device_model} (${p.queue_code}) saat ini: ${p.queue_status}. Sisa pembayaran yang belum dilunasi sebesar ${formatIDR(p.remaining_due)}. Terima kasih!`;
             const waLink = p.wa_phone
-              ? `https://wa.me/${p.wa_phone}?text=${encodeURIComponent(reminderText)}`
+              ? `https://api.whatsapp.com/send?phone=${encodeURIComponent(p.wa_phone)}&text=${encodeURIComponent(reminderText)}`
               : "#";
             return `
           <tr>

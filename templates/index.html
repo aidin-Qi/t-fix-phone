@@ -41,7 +41,7 @@
     <div class="popup-footer">
       <div class="side-group-label">Kontak Langsung</div>
       <div class="popup-footer-actions">
-        <a href="https://wa.me/{{ wa_admin }}?text={{ settings.wa_default_message | urlencode }}"
+        <a href="https://api.whatsapp.com/send?phone={{ wa_admin }}&text={{ settings.wa_default_message | urlencode }}"
            target="_blank" rel="noopener" class="btn btn-white btn-sm">
           Chat WhatsApp Admin
         </a>
@@ -90,7 +90,7 @@
         </nav>
 
         <div class="nav-actions">
-          <a href="https://wa.me/{{ wa_admin }}?text={{ settings.wa_default_message | urlencode }}"
+          <a href="https://api.whatsapp.com/send?phone={{ wa_admin }}&text={{ settings.wa_default_message | urlencode }}"
              target="_blank" rel="noopener" class="btn btn-white btn-sm">
             Chat WA
           </a>
@@ -112,7 +112,7 @@
           <p class="hero-desc">{{ settings.hero_subtitle }}</p>
 
           <div class="hero-cta-group">
-            <a href="https://wa.me/{{ wa_admin }}?text={{ settings.wa_default_message | urlencode }}"
+            <a href="https://api.whatsapp.com/send?phone={{ wa_admin }}&text={{ settings.wa_default_message | urlencode }}"
                target="_blank" rel="noopener" class="btn btn-white btn-lg">
               Konsultasi WhatsApp Sekarang
             </a>
@@ -210,7 +210,7 @@
             <div class="calc-price" id="calc-price">Pilih Tipe HP</div>
             <div style="font-size:12.5px;color:#e2e8f0;" id="calc-meta">Harga pasti tampil langsung untuk LCD &amp; Baterai</div>
             <a id="calc-wa-btn"
-               href="https://wa.me/{{ wa_admin }}?text={{ settings.wa_default_message | urlencode }}"
+               href="https://api.whatsapp.com/send?phone={{ wa_admin }}&text={{ settings.wa_default_message | urlencode }}"
                target="_blank" rel="noopener" class="btn btn-white btn-block">
               Konsultasi / Booking via WA
             </a>
@@ -247,7 +247,7 @@
         <div class="catalog-grid" id="catalog-grid"></div>
         <div id="catalog-empty" class="track-card hidden" style="text-align:center;margin-top:12px;">
           <p id="catalog-empty-text" style="font-weight:700;margin-bottom:8px;">Tipe HP atau kerusakan yang dicari belum ada di daftar harga pasti.</p>
-          <a id="catalog-empty-wa" href="https://wa.me/{{ wa_admin }}?text={{ ('Halo ' ~ brand_name ~ ', saya ingin menanyakan estimasi perbaikan untuk tipe HP yang belum ada di daftar.') | urlencode }}"
+          <a id="catalog-empty-wa" href="https://api.whatsapp.com/send?phone={{ wa_admin }}&text={{ ('Halo ' ~ brand_name ~ ', saya ingin menanyakan estimasi perbaikan untuk tipe HP yang belum ada di daftar.') | urlencode }}"
              target="_blank" rel="noopener" class="btn btn-primary btn-sm">Konsultasi Langsung via WhatsApp</a>
         </div>
       </div>
@@ -270,7 +270,7 @@
               <h3 style="font-size:16px;font-weight:800;margin-top:8px;">Tombol / Fleksibel Macet</h3>
               <p style="font-size:12.5px;color:var(--muted);margin-top:4px;">Tombol power/volume keras, fleksibel putus, atau sensor sidik jari bermasalah.</p>
             </div>
-            <a href="https://wa.me/{{ wa_admin }}?text={{ ('Halo ' ~ brand_name ~ ', tombol/fleksibel HP saya bermasalah. Boleh konsultasi estimasi perbaikannya?') | urlencode }}"
+            <a href="https://api.whatsapp.com/send?phone={{ wa_admin }}&text={{ ('Halo ' ~ brand_name ~ ', tombol/fleksibel HP saya bermasalah. Boleh konsultasi estimasi perbaikannya?') | urlencode }}"
                target="_blank" rel="noopener" class="btn btn-primary btn-sm btn-block">Tanya via WA</a>
           </div>
 
@@ -280,7 +280,7 @@
               <h3 style="font-size:16px;font-weight:800;margin-top:8px;">Speaker / Mic / Papan Cas</h3>
               <p style="font-size:12.5px;color:var(--muted);margin-top:4px;">Suara kecil/pecah, cas tidak masuk, atau konektor USB longgar perlu cek fisik dulu.</p>
             </div>
-            <a href="https://wa.me/{{ wa_admin }}?text={{ ('Halo ' ~ brand_name ~ ', HP saya bermasalah di speaker/mic/port cas. Boleh konsultasi estimasi biayanya?') | urlencode }}"
+            <a href="https://api.whatsapp.com/send?phone={{ wa_admin }}&text={{ ('Halo ' ~ brand_name ~ ', HP saya bermasalah di speaker/mic/port cas. Boleh konsultasi estimasi biayanya?') | urlencode }}"
                target="_blank" rel="noopener" class="btn btn-primary btn-sm btn-block">Tanya via WA</a>
           </div>
 
@@ -290,7 +290,7 @@
               <h3 style="font-size:16px;font-weight:800;margin-top:8px;">Software / Bootloop / Reset</h3>
               <p style="font-size:12.5px;color:var(--muted);margin-top:4px;">HP restart terus, mentok logo, error sistem, atau butuh flashing ulang.</p>
             </div>
-            <a href="https://wa.me/{{ wa_admin }}?text={{ ('Halo ' ~ brand_name ~ ', HP saya mengalami masalah software/bootloop. Boleh konsultasi penanganannya?') | urlencode }}"
+            <a href="https://api.whatsapp.com/send?phone={{ wa_admin }}&text={{ ('Halo ' ~ brand_name ~ ', HP saya mengalami masalah software/bootloop. Boleh konsultasi penanganannya?') | urlencode }}"
                target="_blank" rel="noopener" class="btn btn-primary btn-sm btn-block">Tanya via WA</a>
           </div>
 
@@ -300,7 +300,7 @@
               <h3 style="font-size:16px;font-weight:800;margin-top:8px;">HP Mati Total / Kena Air</h3>
               <p style="font-size:12.5px;color:var(--muted);margin-top:4px;">Harus dicek jalur mesin/IC terlebih dahulu untuk mengetahui komponen yang terdampak.</p>
             </div>
-            <a href="https://wa.me/{{ wa_admin }}?text={{ ('Halo ' ~ brand_name ~ ', HP saya mati total / kena air. Saya ingin konsultasi pengecekan unit.') | urlencode }}"
+            <a href="https://api.whatsapp.com/send?phone={{ wa_admin }}&text={{ ('Halo ' ~ brand_name ~ ', HP saya mati total / kena air. Saya ingin konsultasi pengecekan unit.') | urlencode }}"
                target="_blank" rel="noopener" class="btn btn-primary btn-sm btn-block">Tanya via WA</a>
           </div>
         </div>
@@ -349,7 +349,7 @@
         <div class="unit-sale-grid" id="unit-sale-grid"></div>
         <div id="unit-sale-empty" class="track-card hidden" style="text-align:center;margin-top:12px;">
           <p style="font-weight:700;margin-bottom:8px;">Belum ada unit HP yang ditampilkan pada kategori ini.</p>
-          <a href="https://wa.me/{{ wa_admin }}?text={{ ('Halo ' ~ brand_name ~ ', apakah ada stok unit HP yang siap dijual saat ini?') | urlencode }}"
+          <a href="https://api.whatsapp.com/send?phone={{ wa_admin }}&text={{ ('Halo ' ~ brand_name ~ ', apakah ada stok unit HP yang siap dijual saat ini?') | urlencode }}"
              target="_blank" rel="noopener" class="btn btn-primary btn-sm">Tanya Stok Unit via WhatsApp</a>
         </div>
       </div>
@@ -406,13 +406,13 @@
               Butuh Cek Kerusakan Lain atau Ingin Jual/Beli HP?
             </h2>
             <p style="color:#cbd5e1;font-size:14.5px;max-width:650px;">
-              Konsultasikan keluhan HP Anda langsung dengan teknisi {{ brand_name }}. Kami juga melayani tukar tambah maupun jual beli unit HP bekas berkualitas.
+              Konsultasikan keluhan HP Anda langsung dengan teknisi {{ brand_name }} di WhatsApp <strong>+{{ wa_admin }}</strong>. Kami juga melayani tukar tambah maupun jual beli unit HP bekas berkualitas.
             </p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <a href="https://wa.me/{{ wa_admin }}?text={{ settings.wa_default_message | urlencode }}"
+            <a href="https://api.whatsapp.com/send?phone={{ wa_admin }}&text={{ settings.wa_default_message | urlencode }}"
                target="_blank" rel="noopener" class="btn btn-white btn-lg">
-              Hubungi Admin via WhatsApp
+              Chat WhatsApp (+{{ wa_admin }})
             </a>
             <a href="{{ ig_url }}" target="_blank" rel="noopener" class="btn btn-glass btn-lg">
               IG {{ ig_handle }}
@@ -429,14 +429,14 @@
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;">
           <a href="{{ ig_url }}" target="_blank" rel="noopener">Instagram {{ ig_handle }}</a>
-          <a href="https://wa.me/{{ wa_admin }}" target="_blank" rel="noopener">WhatsApp +{{ wa_admin }}</a>
+          <a href="https://api.whatsapp.com/send?phone={{ wa_admin }}" target="_blank" rel="noopener">WhatsApp +{{ wa_admin }}</a>
         </div>
       </div>
     </footer>
   </div>
 </div>
 
-<a href="https://wa.me/{{ wa_admin }}?text={{ settings.wa_default_message | urlencode }}"
+<a href="https://api.whatsapp.com/send?phone={{ wa_admin }}&text={{ settings.wa_default_message | urlencode }}"
    target="_blank" rel="noopener" class="floating-wa" aria-label="Konsultasi WhatsApp">
   <span>&#9993;</span> Konsultasi WA
 </a>
